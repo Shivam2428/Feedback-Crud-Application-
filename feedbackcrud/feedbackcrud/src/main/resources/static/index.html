@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Feedback CRUD App</title>
+
+    <!-- ===== CSS ===== -->
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 20px 30px;
+            border-radius: 6px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            width: 85%;
+            margin: auto;
+        }
+
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        h3 {
+            margin-top: 25px;
+            color: #34495e;
+        }
+
+        input {
+            padding: 8px;
+            margin: 6px;
+            width: 220px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        button {
+            padding: 8px 14px;
+            margin: 6px;
+            border: none;
+            border-radius: 4px;
+            background-color: #3498db;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+
+        .delete-btn {
+            background-color: #e74c3c;
+        }
+
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+
+        table {
+            margin-top: 20px;
+            width: 100%;
+            border-collapse: collapse;
+            background-color: white;
+        }
+
+        table th {
+            background-color: #2c3e50;
+            color: white;
+            padding: 10px;
+        }
+
+        table td {
+            padding: 8px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+
+        table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Feedback Management CRUD</h2>
+
+    <!-- ADD / UPDATE FEEDBACK -->
+    <h3>Add / Update Feedback</h3>
+    <input type="number" id="id" placeholder="Feedback ID (for update)">
+    <input type="text" id="userName" placeholder="User Name">
+    <input type="text" id="message" placeholder="Feedback Message">
+    <br>
+    <button onclick="addFeedback()">Add Feedback</button>
+    <button onclick="updateFeedback()">Update Feedback</button>
+
+    <!-- DELETE FEEDBACK -->
+    <h3>Delete Feedback</h3>
+    <input type="number" id="deleteId" placeholder="Feedback ID">
+    <button class="delete-btn" onclick="deleteFeedback()">Delete Feedback</button>
+
+    <!-- FEEDBACK LIST -->
+    <h3>All Feedbacks</h3>
+    <button onclick="getFeedbacks()">Load Feedbacks</button>
+
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>User Name</th>
+            <th>Message</th>
+        </tr>
+        </thead>
+        <tbody id="feedbackTable"></tbody>
+    </table>
+
+</div>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+    const baseUrl = "http://localhost:8091/feedbacks";
+
+    function getFeedbacks() {
+        fetch(baseUrl)
+            .then(res => res.json())
+            .then(data => {
+                let table = "";
+                data.forEach(f => {
+                    table += `<tr>
+                                <td>${f.id}</td>
+                                <td>${f.userName}</td>
+                                <td>${f.message}</td>
+                              </tr>`;
+                });
+                document.getElementById("feedbackTable").innerHTML = table;
+            });
+    }
+
+    function addFeedback() {
+        const feedback = {
+            userName: document.getElementById("userName").value,
+            message: document.getElementById("message").value
+        };
+
+        fetch(baseUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(feedback)
+        })
+            .then(res => res.text())
+            .then(msg => {
+                alert(msg);
+                getFeedbacks();
+            });
+    }
+
+    function updateFeedback() {
+        const id = document.getElementById("id").value;
+        const feedback = {
+            userName: document.getElementById("userName").value,
+            message: document.getElementById("message").value
+        };
+
+        fetch(`${baseUrl}/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(feedback)
+        })
+            .then(res => res.text())
+            .then(msg => {
+                alert(msg);
+                getFeedbacks();
+            });
+    }
+
+    function deleteFeedback() {
+        const id = document.getElementById("deleteId").value;
+
+        fetch(`${baseUrl}/${id}`, {
+            method: "DELETE"
+        })
+            .then(res => res.text())
+            .then(msg => {
+                alert(msg);
+                getFeedbacks();
+            });
+    }
+</script>
+
+</body>
+</html>
